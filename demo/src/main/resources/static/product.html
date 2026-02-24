@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Product Management</title>
+</head>
+<body>
+    <h1>Product Management</h1>
+
+    <h2>Add Product</h2>
+    <input type="text" id="productName" placeholder="Product Name">
+    <input type="number" id="price" placeholder="Price">
+    <input type="number" id="categoryId" placeholder="Category ID">
+    <button onclick="addProduct()">Add Product</button>
+
+    <h2>All Products</h2>
+    <button onclick="getProducts()">Show Products</button>
+    <ul id="productList"></ul>
+
+    <script>
+        const apiUrl = '/products';
+
+        function addProduct() {
+            const name = document.getElementById('productName').value;
+            const price = parseFloat(document.getElementById('price').value);
+            const categoryId = parseInt(document.getElementById('categoryId').value);
+
+            fetch(apiUrl, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    name,
+                    price,
+                    category: { id: categoryId }  // Link product to category
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                alert('Product Added: ' + data.name);
+                getProducts();
+            })
+            .catch(err => console.error(err));
+        }
+
+        function getProducts() {
+            fetch(apiUrl)
+                .then(res => res.json())
+                .then(data => {
+                    const list = document.getElementById('productList');
+                    list.innerHTML = '';
+                    data.forEach(prod => {
+                        const li = document.createElement('li');
+                        li.textContent = `ID: ${prod.id}, Name: ${prod.name}, Price: ${prod.price}, Category ID: ${prod.category?.id}`;
+                        list.appendChild(li);
+                    });
+                });
+        }
+    </script>
+</body>

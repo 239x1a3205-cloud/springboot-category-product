@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Category Management</title>
+</head>
+<body>
+    <h1>Category Management</h1>
+
+    <h2>Add Category</h2>
+    <input type="text" id="name" placeholder="Category Name">
+    <input type="text" id="description" placeholder="Category Description">
+    <button onclick="addCategory()">Add Category</button>
+
+    <h2>All Categories</h2>
+    <button onclick="getCategories()">Show Categories</button>
+    <ul id="categoryList"></ul>
+
+    <script>
+        const apiUrl = '/categories';
+
+        function addCategory() {
+            const name = document.getElementById('name').value;
+            const description = document.getElementById('description').value;
+
+            fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ name, description })
+            })
+            .then(res => res.json())
+            .then(data => {
+                alert('Category Added: ' + data.name);
+                getCategories();
+            })
+            .catch(err => console.error(err));
+        }
+
+        function getCategories() {
+            fetch(apiUrl)
+                .then(res => res.json())
+                .then(data => {
+                    const list = document.getElementById('categoryList');
+                    list.innerHTML = '';
+                    data.forEach(cat => {
+                        const li = document.createElement('li');
+                        li.textContent = `ID: ${cat.id}, Name: ${cat.name}, Description: ${cat.description}`;
+                        list.appendChild(li);
+                    });
+                });
+        }
+    </script>
+</body>
+</html>
